@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Webflow CSS -->
+  <link href="https://cdn.prod.website-files.com/694b973c4d203464cf80ce0f/css/matah.webflow.shared.e1af84eb6.css" rel="stylesheet">
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <script>
+    // 🔥 FIREBASE CONFIG
+    const firebaseConfig = {
+      apiKey: "AIzaSyDdPYMfFMXGF4UJnFunlV8IsRjHEkL2ATo",
+      authDomain: "maggot-tahu-house.firebaseapp.com",
+      databaseURL: "https://maggot-tahu-house-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "maggot-tahu-house",
+      storageBucket: "maggot-tahu-house.appspot.com",
+      messagingSenderId: "153253971940",
+      appId: "1:153253971940:web:f8f47cc0f7821b08bbe9f1"
+    };
+
+    // INIT FIREBASE
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+  </script>
+  
+</head>
+
+<body class="body-2">
+
+<section class="section">
+  <div class="container-11 w-container">
+    <div class="container-10 w-container">
+      <div class="grid-2">
+
+        <h1 class="login-h1">Login</h1>
+        <p class="paragraph-10">Observe your maggots anywhere with one account.</p>
+
+        <div class="form-block">
+          <div class="form">
+
+            <label class="pw">Email</label>
+            <input class="text-field-3 w-input" id="unit" placeholder="contoh: 01">
+
+            <label class="pw">Password</label>
+            <input class="text-field-4 w-input" id="password" type="password" placeholder="password">
+
+            <button class="submit-button-2 w-button" onclick="login()">Login</button>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+function login() {
+  console.log("LOGIN DIKLIK");
+
+  const unit = document.getElementById("unit").value;
+  const password = document.getElementById("password").value;
+
+  if (!unit || !password) {
+    alert("Unit dan password wajib diisi");
+    return;
+  }
+
+  db.ref("units/" + unit).once("value")
+    .then(snapshot => {
+      if (!snapshot.exists()) {
+        alert("❌ Unit tidak ditemukan");
+        return;
+      }
+
+      const data = snapshot.val();
+
+      if (data.password != password) {
+        alert("❌ Password salah");
+        return;
+      }
+
+      alert("✅ Login berhasil");
+
+      localStorage.setItem("unit", unit);
+      window.location.href = "cek.html";
+    })
+    .catch(err => {
+      console.error(err);
+      alert("Server error. Silakan coba lagi nanti.");
+    });
+}
+</script>
+
+</body>
+</html>
