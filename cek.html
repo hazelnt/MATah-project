@@ -20,6 +20,21 @@
 
   <style>
    /* ================= HEADER ================= */
+/* DATE & TIME HEADER */
+.header-datetime {
+  font-family: 'Inter', sans-serif;
+  font-size: 18px;   /* 🔥 lebih gede */
+  font-weight: 600;  /* 🔥 lebih tegas */
+  color: #111;
+  display: flex;
+  margin-right: 50;
+  gap: 10px;
+}
+
+
+.header-datetime .dot {
+  opacity: 0.4;
+}
 
 .site-header {
   width: 100%;
@@ -49,29 +64,124 @@
   height: 36px;
   width: auto;
 }
+/* ================= HEADER ================= */
 
-/* NAV MENU */
-.header-nav {
+.header-inner {
+  width: 90%;
+  max-width: 1200px;
   margin: 0 auto;
+
+  background: #ffffff;
+  border-radius: 999px;
+  padding: 18px 40px;
+
   display: flex;
-  gap: 40px;
+  align-items: center;
+
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
 }
 
-.header-nav a {
+/* LOGO */
+.header-logo img {
+  height: 38px;
+}
+
+/* SPACER */
+.header-spacer {
+  flex: 1;
+}
+
+/* DATE & TIME */
+.header-datetime {
   font-family: 'Inter', sans-serif;
-  font-size: 16px;
-  font-weight: 500;
-  color: #000;
-  text-decoration: none;
-  text-transform: lowercase;
+  font-size: 18px;        /* 🔥 LEBIH GEDE */
+  font-weight: 600;       /* 🔥 LEBIH TEBAL */
+  letter-spacing: 0.3px;
+
+  color: #111;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-.header-nav a:hover {
-  opacity: 0.7;
+/* DOT */
+.header-datetime .dot {
+  opacity: 0.35;
+  font-size: 20px;
 }
 
   </style>
 </head>
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDdPYMfFMXGF4UJnFunlV8IsRjHEkL2ATo",
+    databaseURL: "https://maggot-tahu-house-default-rtdb.asia-southeast1.firebasedatabase.app",
+    authDomain: "maggot-tahu-house.firebaseapp.com",
+    projectId: "maggot-tahu-house",
+    storageBucket: "maggot-tahu-house.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+    
+  };
+
+  // Init Firebase
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  // References
+  const tempRef = ref(db, "units/Admin/temperature");
+  const humRef  = ref(db, "units/Admin/humidity");
+
+  // Temperature realtime
+  onValue(tempRef, (snapshot) => {
+    const temp = snapshot.val();
+    if (temp !== null) {
+      document.getElementById("temp-value").innerText = temp.toFixed(1);
+    }
+  });
+
+  // Humidity realtime
+  onValue(humRef, (snapshot) => {
+    const hum = snapshot.val();
+    if (hum !== null) {
+      document.getElementById("hum-value").innerText = hum.toFixed(1);
+    }
+  });
+
+  function updateDateTime() {
+    const now = new Date();
+
+    const dateOptions = {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    };
+
+    const timeOptions = {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    };
+
+    const date = now.toLocaleDateString('id-ID', dateOptions);
+    const time = now.toLocaleTimeString('id-ID', timeOptions);
+
+    document.getElementById('header-date').innerText = date;
+    document.getElementById('header-time').innerText = time;
+  }
+
+  updateDateTime();
+  setInterval(updateDateTime, 1000);
+
+
+</script>
+
 
 <body class="body">
 
@@ -89,17 +199,19 @@
       />
     </a>
 
-    <!-- Navigation -->
-    <nav class="header-nav">
-      <a href="index.html">home</a>
-      <a href="reward.html">tukar poin</a>
-      <a href="login.html">login</a>
-    </nav>
+    <!-- Spacer biar date ke kanan -->
+    <div class="header-spacer"></div>
+
+    <!-- Date & Time -->
+    <div class="header-datetime">
+      <span id="header-date"></span>
+      <span class="dot">-</span>
+      <span id="header-time"></span>
+    </div>
 
   </div>
 </header>
-  </div>
-</div>
+
 
       <!-- MOBILE -->
       <div class="menu-button w-nav-button">
@@ -114,12 +226,11 @@
       <section class="section">
         <div class="w-layout-grid grid">
           <div class="w-layout-blockcontainer container w-container">
-            <p class="smaller-text">1 Januari 2026</p>
             <h1 class="h1-style" id="greeting"></h1>
             <div class="div-block">
               <img src="https://cdn.prod.website-files.com/69610ba85564e5f81f514a25/69611603f8766e905e4be343_rwrd.svg" loading="lazy" alt="" class="image"/>
               <p class="button-txt">Poin Kamu</p>
-              <p class="rewardpts">+10.000</p>
+              <p class="rewardpts">10.000</p>
             </div>
           </div>
           <div class="w-layout-blockcontainer w-container">
@@ -152,26 +263,19 @@
                 </div>
                 <div class="div-block-8">
                   <p class="hmd-txt">Temperature</p>
-                  <h1 class="heading-4">27.6°C</h1>
+                  <h1 class="heading-4">
+  <span id="temp-value">--</span>°C
+</h1>
                 </div>
                 <div class="div-block-5">
                   <img src="https://cdn.prod.website-files.com/69610ba85564e5f81f514a25/6961e6b026e967f055a3263b_water.svg" loading="lazy" alt="" class="temp"/>
                 </div>
                 <div class="div-block-9">
                   <p class="hmd-txt">Humidity</p>
-                  <h1 class="heading-4">60.40%</h1>
+                  <h1 class="heading-4">
+  <span id="hum-value">--</span>%
+</h1>
                 </div>
-              </div>
-            </div>
-          </div>
-          <div id="daily" class="w-layout-blockcontainer container-6 w-container">
-            <div class="w-layout-blockcontainer daily-card w-container">
-              <div class="w-layout-grid daily">
-                <img src="https://cdn.prod.website-files.com/69610ba85564e5f81f514a25/696202da75902096a166ae34_check.svg" loading="lazy" width="514" id="w-node-_1ea771f3-c6ba-572e-5592-de90cae31b26-1f514a44" alt="" class="image-2"/>
-                <div class="div-block-7">
-                  <p class="daily">Kegiatan Harian</p>
-                </div>
-                <img src="https://cdn.prod.website-files.com/69610ba85564e5f81f514a25/696202daa80a4a0850cef346_arrow.svg" loading="lazy" width="514" id="w-node-_060259fc-2e1b-d56b-2b7e-14d1d0e4a80e-1f514a44" alt="" class="image-2"/>
               </div>
             </div>
           </div>
